@@ -131,6 +131,8 @@ async function buildPdf(name, tz){
   // bottom row: שם | מס' ת.ז. | חתימה  (lines at y≈187pt from top of the render => 374px@144dpi)
   await put(T(name,112,18,11,'center'), 421, 356, 112, 18);
   await put(T(tz,84,18,11,'center'), 309, 356, 84, 18);
+  const today = new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Jerusalem'}).replace(/\//g,'.');
+  await put(T(today,92,18,11,'center'), 103, 356, 92, 18);
   const sig = trimmed(cv); const maxW=100,maxH=46; const k=Math.min(maxW/sig.width, maxH/sig.height);
   const sw=sig.width*k, sh=sig.height*k;
   await put(sig, 255-sw/2, 374-sh-1, sw, sh);

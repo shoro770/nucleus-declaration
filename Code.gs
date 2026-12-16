@@ -1,5 +1,5 @@
 // Google Apps Script – receives the signed PDF from the form page and saves it in the Drive folder.
-const FOLDER_ID = '1BppFSMyo2rCYFvHBLvOGV6DqBNPAdWkw';   // חתימות גרעין משימה
+const FOLDER_ID = '1GQIEdOKfRA5t2uasHx7PuAYhZ42gsCIx';   // תיקיית היעד
 const MAX_BYTES = 3 * 1024 * 1024;
 
 function doPost(e) {
