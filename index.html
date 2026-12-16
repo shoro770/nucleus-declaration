@@ -52,7 +52,7 @@ button{font:inherit;border:0;border-radius:10px;padding:13px 16px;cursor:pointer
 
   <div id="done" class="card ok hidden">
     <h2>התצהיר מוכן ✔</h2>
-    <p class="sub">התצהיר נשלח לשמירה. מומלץ לשמור גם עותק במכשיר.</p>
+    <p class="sub">מומלץ לשמור עותק במכשיר.</p><p class="sub" id="status"></p><p class="hidden"></p>
     <div class="row"><button class="primary" id="share" type="button">שליחה / שיתוף</button><button class="ghost" id="dl" type="button">הורדה</button></div>
     <div class="row"><button class="ghost" id="again" type="button" style="flex:1">מילוי מחדש</button></div>
   </div>
@@ -148,8 +148,13 @@ $('go').onclick = async ()=>{
   try{
     const bytes = await buildPdf(name, tz);
     outBlob = new Blob([bytes],{type:'application/pdf'}); outName = 'תצהיר_'+name.replace(/[\\/:*?"<>|]/g,'')+'.pdf';
-    if(UPLOAD_URL){ try{ let s=''; for(let i=0;i<bytes.length;i+=8192) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
-      fetch(UPLOAD_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({name,tz,pdf:btoa(s)})}).catch(()=>{}); }catch(e){} }
+    $('status').textContent=''; $('status').className='sub';
+    if(UPLOAD_URL){ $('status').textContent='שומר בדרייב…';
+      let s=''; for(let i=0;i<bytes.length;i+=8192) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+      const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),30000);
+      fetch(UPLOAD_URL,{method:'POST',body:JSON.stringify({name,tz,pdf:btoa(s)}),signal:ctl.signal})
+        .then(r=>r.text()).then(t=>{ clearTimeout(tm); if(t.trim()==='ok'){ $('status').textContent='✔ נשמר בדרייב'; } else throw new Error(t.slice(0,80)); })
+        .catch(()=>{ $('status').textContent='⚠ לא הצלחנו לשמור בדרייב. הורידו את הקובץ ושלחו אותו ידנית.'; $('status').style.color='#b3261e'; }); }
     $('form').classList.add('hidden'); $('done').classList.remove('hidden'); scrollTo(0,0);
   }catch(e){ console.error(e); err.textContent='אירעה שגיאה ביצירת הקובץ. נסו שוב.'; }
   $('go').disabled=false; $('go').textContent='אישור ויצירת PDF';
